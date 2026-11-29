@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="maaBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="55%" stop-color="#006233"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="maaAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C1272D"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <clipPath id="roundedClip">
+      <rect width="256" height="256" rx="56"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#roundedClip)">
+    <rect width="256" height="256" fill="url(#maaBg)"/>
+    <!-- Subtle geometric zellige-inspired octagonal frame -->
+    <rect x="44" y="44" width="168" height="168" rx="28" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+    <rect x="44" y="44" width="168" height="168" rx="28" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" transform="rotate(45 128 128)"/>
+    <!-- Bottom crimson ribbon cleanly clipped inside rounded box -->
+    <rect x="0" y="206" width="256" height="50" fill="url(#maaAccent)"/>
+    <rect x="0" y="204" width="256" height="3" fill="rgba(255,255,255,0.22)"/>
+    <!-- Crisp emblem text -->
+    <text x="128" y="138" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="70" font-weight="800" letter-spacing="2" text-anchor="middle">MAA</text>
+    <text x="128" y="236" fill="rgba(255,255,255,0.94)" font-family="Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="3.5" text-anchor="middle">MAROC · GUIDE</text>
+  </g>
+</svg>

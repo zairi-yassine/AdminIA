@@ -283,6 +283,17 @@ async def _ingest_uploaded_pdfs(agent: AgentCore, elements: list | None) -> int:
     return total_chunks
 
 
+async def _build_pdf_element(agent: AgentCore) -> cl.Pdf:
+    pdf_bytes = await asyncio.to_thread(
+        PDFGenerator().generate_summary,
+        agent.planner.procedure,
+        agent.context.collected_info,
+        agent.planner.plan,
+        agent.session_id or "",
+    )
+    return cl.Pdf(name="plan_action.pdf", content=pdf_bytes, display="inline")
+
+
 async def _process_turn(text: str):
     agent = _agent()
     if not agent:
@@ -330,14 +341,7 @@ async def _process_turn(text: str):
     elements: list[cl.Element] = []
     if agent.planner.is_complete():
         try:
-            pdf_bytes = await asyncio.to_thread(
-                PDFGenerator().generate_summary,
-                agent.planner.procedure,
-                agent.context.collected_info,
-                agent.planner.plan,
-                agent.session_id or "",
-            )
-            elements.append(cl.Pdf(name="plan_action.pdf", content=pdf_bytes, display="inline"))
+            elements.append(await _build_pdf_element(agent))
         except Exception:
             logger.exception("Échec de la génération du PDF")
             await cl.Message(
@@ -428,6 +432,32 @@ async def on_toggle_doc(action: cl.Action):
     if agent and doc:
         await asyncio.to_thread(agent.toggle_doc, doc)
         await _refresh_sidebar(agent)
+
+
+@cl.action_callback("export_pdf")
+async def on_export_pdf(action: cl.Action):
+    agent = _agent()
+    if not agent or not agent.planner.plan:
+        await cl.Message(
+            content="ℹ️ Démarrez d'abord une démarche pour générer son plan PDF."
+        ).send()
+        return
+    try:
+        pdf_el = await _build_pdf_element(agent)
+    except Exception:
+        logger.exception("Échec de l'export PDF à la demande")
+        await cl.Message(
+            content="⚠️ Le résumé PDF n'a pas pu être généré pour le moment."
+        ).send()
+        return
+
+    pct = round(agent.planner.progress() * 100)
+    status_note = (
+        "Voici votre plan d'action PDF complet :"
+        if agent.planner.is_complete()
+        else f"Voici l'aperçu PDF de votre démarche à ce stade ({pct} %) :"
+    )
+    await cl.Message(content=f"📄 {status_note}", elements=[pdf_el]).send()
 
 
 @cl.action_callback("quick_reply")

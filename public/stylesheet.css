@@ -1,24 +1,49 @@
 :root {
   --maa-green: #007236;
-  --maa-green-hover: #005c2b;
+  --maa-green-hover: #005a2b;
   --maa-emerald: #059669;
   --maa-red: #c1272d;
-  --maa-surface-tint: rgba(0, 114, 54, 0.06);
-  --maa-border-subtle: rgba(15, 23, 42, 0.1);
+  --maa-surface-tint: rgba(0, 114, 54, 0.08);
+  --maa-border-subtle: rgba(255, 255, 255, 0.08);
   --primary: 152 100% 22%;
   --primary-foreground: 0 0% 100%;
   --ring: 152 100% 22%;
 }
 
-.dark {
-  --maa-surface-tint: rgba(16, 185, 129, 0.08);
-  --maa-border-subtle: rgba(255, 255, 255, 0.1);
-  --primary: 156 72% 36%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 156 72% 36%;
+/* --- LAYOUT GLOBAL --- */
+/* Élargir la zone de chat principale */
+[data-testid="chat-container"] {
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  padding-bottom: 3rem !important;
 }
 
-/* Primary action buttons & send button in Moroccan emerald */
+/* Élargir et aérer la Sidebar */
+[data-testid="element-sidebar"] {
+  width: 380px !important;
+  min-width: 380px !important;
+  padding: 1.5rem !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background-color: #0a0a0a !important;
+}
+
+/* Aérer les messages du chat */
+[data-testid="message-content"] {
+  padding: 1rem 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  border-radius: 12px !important;
+}
+
+/* Améliorer le champ de saisie */
+[data-testid="chat-input"] {
+  max-width: 800px !important;
+  margin: 0 auto 2rem auto !important;
+  border-radius: 1rem !important;
+  background-color: #1e1e24 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Boutons principaux & accents MAA */
 button.bg-primary,
 .bg-primary {
   background-color: var(--maa-green) !important;
@@ -31,7 +56,7 @@ button.bg-primary:hover,
   background-color: var(--maa-green-hover) !important;
 }
 
-/* Reasoning / tool step indicator */
+/* Étapes de raisonnement / outils */
 .step .step-header {
   border-left: 3px solid var(--maa-emerald) !important;
   background: var(--maa-surface-tint) !important;
@@ -39,7 +64,7 @@ button.bg-primary:hover,
   padding: 6px 10px !important;
 }
 
-/* Starter cards grid & hover polish (theme-aware) */
+/* Cartes d'accueil */
 .starter-card {
   border: 1px solid var(--maa-border-subtle) !important;
   border-radius: 14px !important;
@@ -50,23 +75,10 @@ button.bg-primary:hover,
   border-color: var(--maa-emerald) !important;
   background: var(--maa-surface-tint) !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 114, 54, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 114, 54, 0.14);
 }
 
-/* Quick reply action pills below assistant messages */
-.message-actions button,
-[data-testid="action-button"] {
-  border-radius: 9999px !important;
-  font-size: 0.8125rem !important;
-  transition: all 0.15s ease;
-}
-
-/* Subtle top accent bar on ElementSidebar header without breaking light mode */
-.sidebar-header {
-  border-bottom: 2px solid var(--maa-green) !important;
-}
-
-/* Subtle custom scrollbars for sidebar & chat */
+/* Scrollbar discrète */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -77,10 +89,172 @@ button.bg-primary:hover,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.3);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 128, 0.5);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Support des classes Tailwind arbitraires dans le CustomElement Chainlit */
+.p-5 {
+  padding: 1.25rem;
+}
+
+.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.gap-6 {
+  gap: 1.5rem;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.bg-\[\#18181b\] {
+  background-color: #18181b;
+}
+
+.border-white\/5 {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.border-\[\#007236\]\/40 {
+  border-color: rgba(0, 114, 54, 0.4);
+}
+
+.bg-\[\#007236\]\/10 {
+  background-color: rgba(0, 114, 54, 0.1);
+}
+
+.shadow-\[0_0_15px_rgba\(0\,114\,54\,0\.1\)\] {
+  box-shadow: 0 0 15px rgba(0, 114, 54, 0.1);
+}
+
+.bg-zinc-800\/80 {
+  background-color: rgba(39, 39, 42, 0.8);
+}
+
+.text-zinc-300 {
+  color: #d4d4d8;
+}
+
+.text-zinc-400 {
+  color: #a1a1aa;
+}
+
+.text-zinc-500 {
+  color: #71717a;
+}
+
+.border-zinc-700\/50 {
+  border-color: rgba(63, 63, 70, 0.5);
+}
+
+.bg-\[\#007236\] {
+  background-color: #007236;
+}
+
+.hover\:bg-\[\#005a2b\]:hover {
+  background-color: #005a2b;
+}
+
+.ring-\[\#007236\] {
+  --tw-ring-color: #007236;
+}
+
+.ring-offset-2 {
+  --tw-ring-offset-width: 2px;
+}
+
+.ring-offset-\[\#18181b\] {
+  --tw-ring-offset-color: #18181b;
+}
+
+
+.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.gap-6 {
+  gap: 1.5rem;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.bg-\[\#18181b\] {
+  background-color: #18181b;
+}
+
+.border-white\/5 {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.border-\[\#007236\]\/40 {
+  border-color: rgba(0, 114, 54, 0.4);
+}
+
+.bg-\[\#007236\]\/10 {
+  background-color: rgba(0, 114, 54, 0.1);
+}
+
+.shadow-\[0_0_15px_rgba\(0\,114\,54\,0\.1\)\] {
+  box-shadow: 0 0 15px rgba(0, 114, 54, 0.1);
+}
+
+.bg-zinc-800\/80 {
+  background-color: rgba(39, 39, 42, 0.8);
+}
+
+.text-zinc-300 {
+  color: #d4d4d8;
+}
+
+.text-zinc-400 {
+  color: #a1a1aa;
+}
+
+.text-zinc-500 {
+  color: #71717a;
+}
+
+.border-zinc-700\/50 {
+  border-color: rgba(63, 63, 70, 0.5);
+}
+
+.bg-\[\#007236\] {
+  background-color: #007236;
+}
+
+.hover\:bg-\[\#005a2b\]:hover {
+  background-color: #005a2b;
+}
+
+.ring-\[\#007236\] {
+  --tw-ring-color: #007236;
+}
+
+.ring-offset-2 {
+  --tw-ring-offset-width: 2px;
+}
+
+.ring-offset-\[\#18181b\] {
+  --tw-ring-offset-color: #18181b;
 }
