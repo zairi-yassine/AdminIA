@@ -1,113 +1,69 @@
-# 🇲🇦 MAA — Morocco Administrative Agent
+<div align="center">
+  <img src="docs/logo.png" alt="MAA Logo" width="120" />
+  <h1>MAA — Morocco Administrative Agent</h1>
+  <p><strong>L'agent IA conversationnel qui guide les citoyens marocains dans leurs démarches administratives.</strong></p>
 
-> **Assistant conversationnel guidé pour les démarches administratives marocaines
-> (Auto-Entrepreneur, SARL AU, SARL, CNSS, OMPIC, DGI, Registre de Commerce) —
-> Machine à états déterministe, RAG ChromaDB, suivi interactif React et export PDF.**
-
-**Stack :** Chainlit · Python 3.12 · OpenAI / Groq / OpenRouter / Ollama · ChromaDB · SQLite (WAL) · MLflow · fpdf2
-
----
-
-## Points clés de l'architecture
-
-1. **Parcours guidé en 5 phases (`agent/core.py`, `agent/planner.py`) :**
-   Routage hybride (mots-clés + repli LLM) → Recommandation de statut juridique → Confirmation → Collecte validée champ par champ (avec questions annexes sourcées par RAG) → Synthèse finale + PDF.
-2. **Base de connaissances structurée et RAG (`data/kb/`, `services/rag.py`) :**
-   7 procédures officielles indexées automatiquement dans ChromaDB avec détection de changement par empreinte SHA-256, plus indexation de PDF déposés par l'utilisateur (`services/pdf_reader.py`).
-3. **LLM-agnostique (`services/llm.py`) :**
-   Compatible OpenAI, Groq, OpenRouter et Ollama (local/hors-ligne) via `LLM_PROVIDER` et `LLM_MODEL`, avec streaming temps réel dans Chainlit.
-4. **Sidebar React interactive (`public/elements/ProcedureTracker.jsx`) :**
-   Suivi d'avancement en direct, checklist de pièces persistée, liens officiels et code de reprise de session (`reprendre <uuid>`).
-5. **Observabilité & confidentialité (`services/mlflow_tracker.py`, `services/session_manager.py`) :**
-   Runs MLflow isolés par session via `MlflowClient`, persistance SQLite en mode WAL et suppression complète des données à la demande (`supprimer mes données`).
+  [![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
+  [![Chainlit](https://img.shields.io/badge/Chainlit-v2-red)]()
+  [![React](https://img.shields.io/badge/React-Custom_UI-blue?logo=react)]()
+  [![OpenAI](https://img.shields.io/badge/LLM-OpenAI_|_Groq_|_Ollama-brightgreen)]()
+  [![Tests](https://img.shields.io/badge/Tests-95_passed-success)]()
+</div>
 
 ---
 
-## Architecture
+## 🎯 Le Problème & La Solution
 
-```text
-chainlit_app.py (UI Chainlit + streaming + PDF upload + sidebar)
-   ├── public/elements/ProcedureTracker.jsx (React sidebar)
-   └── agent/core.py (AgentCore : route → recommend → confirm → collect → complete)
-         ├── agent/planner.py (Plan, StepStatus, progression, undo)
-         ├── agent/validators.py (CIN, montants MAD, dates, énumérations)
-         ├── services/kb_loader.py (7 procédures JSON + empreinte SHA-256)
-         ├── services/recommender.py (Arbre de décision juridique)
-         ├── services/rag.py (ChromaDB PersistentClient + uploads PDF)
-         ├── services/llm.py (OpenAI / Groq / OpenRouter / Ollama)
-         ├── services/session_manager.py + data/db.py (SQLite WAL)
-         └── services/mlflow_tracker.py (MlflowClient isolé par session)
-```
+**Le constat :** Les démarches administratives au Maroc (création de SARL, CNSS, OMPIC, DGI) sont complexes, dispersées et génèrent beaucoup d'incertitude pour les citoyens et entrepreneurs.
+
+**La solution :** **MAA** est un assistant intelligent qui ne se contente pas de répondre à des questions. Il **orchestre un plan d'action complet**. Il pose les bonnes questions, vérifie les documents requis, et génère un plan d'action PDF personnalisé. 
+
+> **Ce qui rend MAA unique :** Il tourne en local (ou avec OpenAI/Groq), affiche son raisonnement en temps réel (ReAct), et possède une interface sur-mesure qui montre à l'utilisateur exactement où il en est dans sa démarche.
 
 ---
 
-## Démarrage rapide
+## 🎥 Démo Interactive
 
+![MAA Demo](docs/screenshot.png)
+*L'interface affiche le chat, la timeline de progression, et les documents à préparer en temps réel.*
+
+---
+
+## 🏗️ Architecture du Système
+
+L'application est découpée en 3 couches distinctes pour garantir la maintenabilité et la testabilité.
+
+![MAA Architecture](docs/architecture.png)
+
+- **UI (Chainlit) :** Gère le chat, le streaming des réponses, et intègre un composant **React custom** (`ProcedureTracker.jsx`) pour la barre latérale.
+- **Moteur Métier (AgentCore) :** Une machine à états à 5 phases (Routage ➔ Recommandation ➔ Confirmation ➔ Collecte ➔ Finalisation). Il utilise **ChromaDB** pour le RAG (Retrieval-Augmented Generation) et **SQLite** pour la persistance des sessions.
+- **LLM Provider :** Entièrement découplé. Le même code fonctionne avec **OpenAI**, **Groq**, ou **Ollama** (100% local) via une simple variable d'environnement.
+
+### Workflow de complétion d'une procédure
+![MAA Workflow](docs/workflow.png)
+*Le cycle de vie complet d'une demande utilisateur, de l'intention jusqu'à la génération du PDF.*
+
+---
+
+## 💡 Fonctionnalités Clés
+
+- 🧠 **Raisonnement visible (ReAct) :** L'utilisateur voit les étapes de réflexion de l'IA dans le chat.
+- 📚 **RAG ancré sur des données :** 5 procédures JSON (27 documents) indexés dans ChromaDB. L'IA ne devine pas, elle cite ses sources.
+- 🌍 **LLM-Agnostique :** OpenAI (`gpt-4o-mini`) pour la vitesse, Groq pour le gratuit, Ollama pour le 100% hors-ligne.
+- 📄 **Export PDF :** Génération d'un plan d'action personnalisé avec les étapes, les frais et les documents.
+- 💾 **Persistance des sessions :** Reprise d'une conversation grâce à un code de session stocké dans SQLite.
+- 🎨 **UI Custom :** Un tableau de bord React qui montre la progression et les documents à préparer.
+
+---
+
+## 🚀 Lancer le projet en local
+
+### 1. Prérequis
+- **Python 3.12+**
+- **uv** (gestionnaire de paquets ultra-rapide) : `pip install uv`
+
+### 2. Installation
 ```bash
-# 1. Installer les dépendances (avec uv)
-uv sync --all-groups
-
-# 2. Configurer l'environnement
-cp .env.example .env
-# Renseigner LLM_PROVIDER (ollama | groq | openrouter | openai) et la clé API si nécessaire
-
-# 3. Lancer l'interface Chainlit
-uv run chainlit run chainlit_app.py -w
-```
-
----
-
-## Tests
-
-```bash
-uv run pytest -v
-```
-
-| Fichier | Couverture |
-|---|---|
-| `tests/test_agent_phases.py` | Phases de l'agent, routage hybride LLM, questions annexes RAG, validation, undo/skip/reprise |
-| `tests/test_kb_and_recommender.py` | Chargement des 7 procédures KB, détection d'intention, empreinte KB, arbre de décision |
-| `tests/test_validators.py` | Validation CIN, capitaux, dates, entiers et régimes |
-| `tests/test_planner_completion.py` | Progression du planificateur et étapes sans champs requis |
-| `tests/test_rag_and_mlflow.py` | Ré-indexation auto RAG, uploads PDF et isolation concurrente MLflow |
-| `tests/test_session_data_lifecycle.py` | Persistance SQLite, réouverture d'étape et suppression de session |
-| `tests/test_pdf_generation.py` | Génération PDF `fpdf2` et compatibilité `cl.Pdf` |
-| `tests/test_tracker_props.py` | Props de la sidebar `ProcedureTracker` |
-
----
-
-## Structure du projet
-
-```text
-MAA/
-├── chainlit_app.py                  # Point d'entrée Chainlit
-├── chainlit.md                      # Écran d'accueil & confidentialité
-├── agent/
-│   ├── core.py                      # Machine à états & orchestration RAG/LLM
-│   ├── planner.py                   # Gestion des étapes et progression
-│   ├── context.py                   # Historique et informations collectées
-│   └── validators.py                # Validation et normalisation des champs
-├── services/
-│   ├── kb_loader.py                 # Chargement KB JSON & routage mots-clés
-│   ├── recommender.py               # Recommandation de statut juridique
-│   ├── rag.py                       # Vectorisation & recherche ChromaDB
-│   ├── pdf_reader.py                # Extraction et découpage PDF
-│   ├── llm.py                       # Client LLM multi-fournisseurs + streaming
-│   ├── session_manager.py           # CRUD sessions SQLite
-│   └── mlflow_tracker.py            # Suivi MLflow isolé par session
-├── tools/
-│   └── doc_gen.py                   # Génération du plan d'action PDF
-├── data/
-│   ├── db.py                        # Schéma SQLite (WAL + FK cascade)
-│   └── kb/                          # 7 fiches procédures (JSON)
-├── public/
-│   ├── elements/ProcedureTracker.jsx
-│   └── stylesheet.css
-└── tests/                           # 20 tests automatisés
-```
-
----
-
-## Licence
-
-Projet académique — EMSI Casablanca 2026. © Yassine Zairi
+git clone https://github.com/zairi-yassine/AdminIA.git
+cd AdminIA
+uv sync
