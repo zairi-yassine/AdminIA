@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/logo.png" alt="MAA Logo" width="120" />
+  <img src="assets/logo.png" alt="MAA Logo" width="120" />
   <h1>MAA — Morocco Administrative Agent</h1>
   <p><strong>L'agent IA conversationnel qui guide les citoyens marocains dans leurs démarches administratives.</strong></p>
 
@@ -24,7 +24,7 @@
 
 ## 🎥 Démo Interactive
 
-![MAA Demo](docs/screenshot.png)
+![MAA Demo](assets/screenshot.png)
 *L'interface affiche le chat, la timeline de progression, et les documents à préparer en temps réel.*
 
 ---
@@ -33,14 +33,14 @@
 
 L'application est découpée en 3 couches distinctes pour garantir la maintenabilité et la testabilité.
 
-![MAA Architecture](docs/architecture.png)
+![MAA Architecture](assets/architecture.png)
 
 - **UI (Chainlit) :** Gère le chat, le streaming des réponses, et intègre un composant **React custom** (`ProcedureTracker.jsx`) pour la barre latérale.
 - **Moteur Métier (AgentCore) :** Une machine à états à 5 phases (Routage ➔ Recommandation ➔ Confirmation ➔ Collecte ➔ Finalisation). Il utilise **ChromaDB** pour le RAG (Retrieval-Augmented Generation) et **SQLite** pour la persistance des sessions.
 - **LLM Provider :** Entièrement découplé. Le même code fonctionne avec **OpenAI**, **Groq**, ou **Ollama** (100% local) via une simple variable d'environnement.
 
 ### Workflow de complétion d'une procédure
-![MAA Workflow](docs/workflow.png)
+![MAA Workflow](assets/workflow.png)
 *Le cycle de vie complet d'une demande utilisateur, de l'intention jusqu'à la génération du PDF.*
 
 ---
