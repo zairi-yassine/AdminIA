@@ -1,15 +1,21 @@
 {
   "id": "sarl_au",
   "titre": "Création SARL à Associé Unique",
-  "description": "Procédure complète pour créer une SARL AU (Société à Responsabilité Limitée à Associé Unique) au Maroc.",
-  "organisme": ["OMPIC", "Notaire", "Banque", "Tribunal de Commerce", "DGI", "CNSS"],
-  "duree_est": "2 à 4 semaines",
-  "frais_est": { "min": 3000, "max": 5000, "devise": "MAD" },
+  "description": "Procédure complète pour créer une SARL AU (Société à Responsabilité Limitée à Associé Unique) au Maroc, via le CRI (directentreprise.ma) ou en circuit classique.",
+  "organisme": ["OMPIC", "CRI", "Banque", "Tribunal de Commerce", "DGI", "CNSS"],
+  "duree_est": "1 à 3 semaines (selon passage via CRI ou circuit classique)",
+  "frais_est": { "min": 1500, "max": 5000, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Portail DirectEntreprise (CRI / OMPIC)", "url": "https://www.directentreprise.ma" },
+    { "label": "OMPIC — Certificat négatif & ICE", "url": "https://www.ompic.ma" },
+    { "label": "Registre de Commerce", "url": "https://www.registrecommerce.ma" }
+  ],
   "documents_constitutifs": [
     "CIN copie certifiée",
-    "Justificatif de domicile (moins de 3 mois)",
-    "Attestation de dépôt bancaire",
-    "Statuts notariés"
+    "Justificatif de domicile ou bail/domiciliation (moins de 3 mois)",
+    "Attestation de blocage du capital bancaire (si capital >= 100 000 MAD ou sur demande)",
+    "Statuts signés (sous seing privé légalisés ou acte notarié)"
   ],
   "etapes": [
     {
@@ -39,7 +45,7 @@
         "adresse_siege": "Adresse complète du siège social de la société",
         "objet_social": "Objet social : activité principale de la société (ex: développement logiciel, commerce de détail…)"
       },
-      "docs_requis": [],
+      "docs_requis": ["Contrat de bail commercial, attestation de domiciliation ou titre de propriété"],
       "frais": 0,
       "delai": "—",
       "lien_officiel": ""
@@ -48,58 +54,59 @@
       "id": 3,
       "titre": "Certificat Négatif OMPIC",
       "organisme": "OMPIC",
-      "description": "Réservation du nom de la société auprès de l'Office Marocain de la Propriété Industrielle et Commerciale.",
+      "description": "Réservation de la dénomination sociale auprès de l'Office Marocain de la Propriété Industrielle et Commerciale (en ligne via directentreprise.ma ou ompic.ma).",
       "infos_requises": ["nom_societe"],
       "labels_infos": {
         "nom_societe": "Nom souhaité pour votre société (prévoyez 2 à 3 alternatives en cas de refus)"
       },
-      "docs_requis": ["CIN copie certifiée", "Formulaire OMPIC F1"],
-      "frais": 170,
+      "docs_requis": ["CIN copie certifiée", "Demande en ligne sur directentreprise.ma / ompic.ma"],
+      "frais": 230,
       "delai": "24h à 48h",
       "lien_officiel": "https://www.ompic.ma"
     },
     {
       "id": 4,
-      "titre": "Statuts notariés et dépôt du capital",
-      "organisme": "Notaire + Banque",
-      "description": "Rédaction et signature des statuts chez le notaire, puis dépôt du capital en banque pour obtenir l'attestation de blocage.",
+      "titre": "Statuts et blocage du capital",
+      "organisme": "Notaire ou Sous Seing Privé + Banque",
+      "description": "Rédaction et signature des statuts (sous seing privé enregistrés/légalisés ou chez un notaire/fiduciaire). Si le capital dépasse 100 000 MAD, blocage obligatoire en banque pour obtenir l'attestation de dépôt.",
       "infos_requises": ["notaire_ville", "banque_choisie"],
       "labels_infos": {
-        "notaire_ville": "Ville où se trouve votre notaire (ex: Casablanca, Rabat, Fès…)",
-        "banque_choisie": "Banque choisie pour le dépôt du capital (ex: CIH, Attijariwafa, BMCE, Banque Populaire…)"
+        "notaire_ville": "Ville de votre notaire, fiduciaire ou CRI (ex: Casablanca, Rabat, Fès…)",
+        "banque_choisie": "Banque choisie pour le compte professionnel / dépôt du capital (ex: CIH, Attijariwafa, Bank of Africa, Banque Populaire…)"
       },
       "docs_requis": [
         "Certificat négatif OMPIC",
         "CIN copie certifiée",
-        "Justificatif de domicile"
+        "Justificatif du siège social (bail ou domiciliation)"
       ],
-      "frais": 2000,
+      "frais": 1500,
       "delai": "2 à 5 jours",
-      "lien_officiel": ""
+      "lien_officiel": "https://www.directentreprise.ma"
     },
     {
       "id": 5,
-      "titre": "Immatriculation RC + DGI + CNSS",
-      "organisme": "Tribunal de Commerce / DGI / CNSS",
-      "description": "Immatriculation au Registre de Commerce, inscription à la DGI pour l'identifiant fiscal, et enregistrement à la CNSS.",
+      "titre": "Immatriculation guichet unique (RC + IF + ICE + CNSS)",
+      "organisme": "CRI / Tribunal de Commerce / DGI / CNSS",
+      "description": "Dépôt du dossier unique via le CRI (ou directement sur directentreprise.ma) pour obtenir simultanément le Registre de Commerce (RC), l'Identifiant Fiscal (IF), l'Identifiant Commun de l'Entreprise (ICE) et l'affiliation CNSS, suivi de la publication au Bulletin Officiel et dans un journal d'annonces légales.",
       "infos_requises": [],
       "labels_infos": {},
       "docs_requis": [
-        "Statuts notariés (original + copie certifiée)",
+        "Statuts signés et enregistrés",
         "Certificat négatif OMPIC",
-        "Attestation de dépôt du capital bancaire",
+        "Attestation de blocage du capital bancaire (si applicable)",
         "CIN copie certifiée (2 exemplaires)",
-        "Formulaire RC"
+        "Formulaire unique CRI / DirectEntreprise"
       ],
-      "frais": 350,
+      "frais": 550,
       "delai": "3 à 7 jours ouvrables",
-      "lien_officiel": "https://www.registrecommerce.ma"
+      "lien_officiel": "https://www.directentreprise.ma"
     }
   ],
   "recommandations": {
-    "si_seul_fondateur": "SARL AU est le choix optimal — vous êtes seul propriétaire et responsable à hauteur de votre apport uniquement",
-    "capital_minimum": "1 MAD suffit légalement, mais 10 000 MAD est recommandé pour la crédibilité bancaire",
-    "avantage_fiscal": "Taux IS réduit à 10% pour bénéfice net < 300 000 MAD/an",
-    "conseil": "Ouvrez un compte bancaire professionnel dédié dès le départ — requis pour le dépôt du capital"
+    "si_seul_fondateur": "La SARL AU protège votre patrimoine personnel à hauteur de votre apport",
+    "statuts_souples": "Les statuts sous seing privé (sans notaire, sauf apport immobilier) réduisent fortement les frais de création",
+    "guichet_unique": "Passez par directentreprise.ma / le CRI régional pour centraliser Certificat Négatif, RC, IF, ICE et CNSS",
+    "capital_minimum": "1 MAD suffit légalement ; le blocage bancaire n'est obligatoire à la création qu'à partir de 100 000 MAD",
+    "ice": "L'ICE (15 chiffres) est délivré lors de la création et doit figurer sur toutes vos factures et devis"
   }
 }

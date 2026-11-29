@@ -32,6 +32,9 @@ class Planner:
                 "infos_collectees": {},
                 "statut": StepStatus.IN_PROGRESS if i == 0 else StepStatus.PENDING,
             })
+        if self.plan and not self.plan[0].get("infos_requises"):
+            self.plan[0]["statut"] = StepStatus.DONE
+            self._activate_next_step()
         return self.plan
 
     # ------------------------------------------------------------------
@@ -72,6 +75,47 @@ class Planner:
             step["statut"] = StepStatus.DONE
             self._activate_next_step()
 
+    def remove_info(self, step_id: int, key: str) -> bool:
+        target = next((s for s in self.plan if s["id"] == step_id), None)
+        if not target or key not in target["infos_collectees"]:
+            return False
+        del target["infos_collectees"][key]
+        reached = False
+        for step in self.plan:
+            if step is target:
+                step["statut"] = StepStatus.IN_PROGRESS
+                reached = True
+            elif reached:
+                step["statut"] = StepStatus.PENDING
+        return True
+
+    # ------------------------------------------------------------------
+    # Persistence
+    # ------------------------------------------------------------------
+
+    def export_state(self) -> dict:
+        return {
+            "goal": self.goal,
+            "steps": [
+                {
+                    "id": s["id"],
+                    "statut": s["statut"].value,
+                    "infos_collectees": dict(s["infos_collectees"]),
+                }
+                for s in self.plan
+            ],
+        }
+
+    def restore_state(self, state: dict):
+        if not state.get("goal"):
+            return
+        self.create_plan(state["goal"])
+        saved = {s["id"]: s for s in state.get("steps", [])}
+        for step in self.plan:
+            if step["id"] in saved:
+                step["statut"] = StepStatus(saved[step["id"]]["statut"])
+                step["infos_collectees"] = dict(saved[step["id"]]["infos_collectees"])
+
     # ------------------------------------------------------------------
     # Progress & completion
     # ------------------------------------------------------------------
@@ -85,6 +129,9 @@ class Planner:
     def _activate_next_step(self):
         for step in self.plan:
             if step["statut"] == StepStatus.PENDING:
+                if not step.get("infos_requises"):
+                    step["statut"] = StepStatus.DONE
+                    continue
                 step["statut"] = StepStatus.IN_PROGRESS
                 return
 
@@ -92,7 +139,16 @@ class Planner:
         if not self.plan:
             return 0.0
         done = sum(1 for s in self.plan if s["statut"] == StepStatus.DONE)
-        return done / len(self.plan)
+        current = self.current_step()
+        if current:
+            required = current.get("infos_requises", [])
+            if required:
+                collected = sum(
+                    1 for info in required
+                    if info in current.get("infos_collectees", {})
+                )
+                done += collected / len(required)
+        return min(done / len(self.plan), 1.0)
 
     def is_complete(self) -> bool:
         return bool(self.plan) and all(

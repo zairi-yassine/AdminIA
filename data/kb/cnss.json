@@ -5,6 +5,11 @@
   "organisme": ["CNSS"],
   "duree_est": "3 à 5 jours ouvrables",
   "frais_est": { "min": 0, "max": 0, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Caisse Nationale de Sécurité Sociale (CNSS)", "url": "https://www.cnss.ma" },
+    { "label": "Portail Damancom", "url": "https://www.damancom.ma" }
+  ],
   "documents_constitutifs": [
     "Statuts de la société (copie certifiée)",
     "CIN du gérant (copie certifiée)",

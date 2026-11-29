@@ -1,0 +1,111 @@
+{
+  "id": "sarl",
+  "titre": "Création SARL (multi-associés)",
+  "description": "Procédure complète pour créer une SARL (2 à 50 associés) au Maroc, via le guichet unique CRI (directentreprise.ma) ou en circuit classique.",
+  "organisme": ["OMPIC", "CRI", "Banque", "Tribunal de Commerce", "DGI", "CNSS"],
+  "duree_est": "2 à 4 semaines",
+  "frais_est": { "min": 2000, "max": 6000, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Portail DirectEntreprise (CRI / OMPIC)", "url": "https://www.directentreprise.ma" },
+    { "label": "OMPIC", "url": "https://www.ompic.ma" },
+    { "label": "Registre de Commerce", "url": "https://www.registrecommerce.ma" }
+  ],
+  "documents_constitutifs": [
+    "CIN ou passeport de chaque associé et du gérant (copies certifiées)",
+    "Justificatif du siège social (bail commercial, domiciliation ou titre de propriété)",
+    "Statuts signés par tous les associés (sous seing privé ou notariés)",
+    "Attestation de blocage du capital bancaire (si capital >= 100 000 MAD)"
+  ],
+  "etapes": [
+    {
+      "id": 1,
+      "titre": "Associés et gérance",
+      "organisme": "—",
+      "description": "Identification des associés fondateurs, du gérant et de la répartition des parts sociales.",
+      "infos_requises": ["nom_gerant", "nombre_associes", "repartition_parts"],
+      "labels_infos": {
+        "nom_gerant": "Nom complet du ou des gérants désignés",
+        "nombre_associes": "Nombre total d'associés (entre 2 et 50)",
+        "repartition_parts": "Répartition du capital entre associés (ex: 50% / 50%, ou 60% / 40%)"
+      },
+      "docs_requis": ["CIN ou passeport de chaque associé et du gérant"],
+      "frais": 0,
+      "delai": "—",
+      "lien_officiel": ""
+    },
+    {
+      "id": 2,
+      "titre": "Capital et siège social",
+      "organisme": "—",
+      "description": "Définition du capital social, du siège et de l'objet social.",
+      "infos_requises": ["montant_capital", "adresse_siege", "objet_social"],
+      "labels_infos": {
+        "montant_capital": "Montant du capital social (en MAD — minimum légal : 1 MAD)",
+        "adresse_siege": "Adresse complète du siège social de la société",
+        "objet_social": "Objet social : activité principale de la SARL"
+      },
+      "docs_requis": ["Contrat de bail commercial, attestation de domiciliation ou titre de propriété"],
+      "frais": 0,
+      "delai": "—",
+      "lien_officiel": ""
+    },
+    {
+      "id": 3,
+      "titre": "Certificat Négatif OMPIC",
+      "organisme": "OMPIC",
+      "description": "Réservation de la dénomination sociale sur directentreprise.ma ou ompic.ma.",
+      "infos_requises": ["nom_societe"],
+      "labels_infos": {
+        "nom_societe": "Dénomination sociale souhaitée pour la SARL (prévoyez 2 à 3 alternatives)"
+      },
+      "docs_requis": ["CIN du demandeur", "Demande de certificat négatif"],
+      "frais": 230,
+      "delai": "24h à 48h",
+      "lien_officiel": "https://www.ompic.ma"
+    },
+    {
+      "id": 4,
+      "titre": "Rédaction des statuts et dépôt du capital",
+      "organisme": "Sous Seing Privé ou Notaire + Banque",
+      "description": "Signature des statuts par tous les associés (et pacte d'associés si souhaité) puis blocage du capital en banque si >= 100 000 MAD.",
+      "infos_requises": ["ville_creation", "banque_choisie"],
+      "labels_infos": {
+        "ville_creation": "Ville de constitution (CRI / Tribunal compétent, ex: Casablanca, Rabat, Tanger…)",
+        "banque_choisie": "Banque choisie pour le compte professionnel / blocage du capital"
+      },
+      "docs_requis": [
+        "Certificat négatif OMPIC",
+        "CIN de chaque associé",
+        "Justificatif du siège social"
+      ],
+      "frais": 2000,
+      "delai": "2 à 5 jours",
+      "lien_officiel": "https://www.directentreprise.ma"
+    },
+    {
+      "id": 5,
+      "titre": "Immatriculation guichet unique (RC + IF + ICE + CNSS)",
+      "organisme": "CRI / Tribunal de Commerce / DGI / CNSS",
+      "description": "Dépôt du dossier unique au CRI (ou via directentreprise.ma) pour immatriculer la SARL et obtenir RC, IF, ICE et numéro CNSS, suivi des publications légales.",
+      "infos_requises": [],
+      "labels_infos": {},
+      "docs_requis": [
+        "Statuts signés et enregistrés",
+        "Certificat négatif OMPIC",
+        "Attestation de blocage bancaire (si applicable)",
+        "CIN des associés et du gérant",
+        "Formulaire unique CRI / DirectEntreprise"
+      ],
+      "frais": 550,
+      "delai": "3 à 7 jours ouvrables",
+      "lien_officiel": "https://www.directentreprise.ma"
+    }
+  ],
+  "recommandations": {
+    "pacte_associes": "Rédigez un pacte d'associés en complément des statuts pour encadrer les sorties, votes et cessions de parts",
+    "guichet_unique": "Utilisez directentreprise.ma / le CRI pour obtenir en une seule démarche le RC, l'IF, l'ICE et la CNSS",
+    "capital": "Capital librement fixé (dès 1 MAD) ; blocage bancaire obligatoire à la création si >= 100 000 MAD",
+    "ice": "L'ICE (15 chiffres) et le numéro RC sont obligatoires sur tous les documents commerciaux"
+  }
+}

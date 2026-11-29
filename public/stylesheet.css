@@ -1,0 +1,86 @@
+:root {
+  --maa-green: #007236;
+  --maa-green-hover: #005c2b;
+  --maa-emerald: #059669;
+  --maa-red: #c1272d;
+  --maa-surface-tint: rgba(0, 114, 54, 0.06);
+  --maa-border-subtle: rgba(15, 23, 42, 0.1);
+  --primary: 152 100% 22%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 152 100% 22%;
+}
+
+.dark {
+  --maa-surface-tint: rgba(16, 185, 129, 0.08);
+  --maa-border-subtle: rgba(255, 255, 255, 0.1);
+  --primary: 156 72% 36%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 156 72% 36%;
+}
+
+/* Primary action buttons & send button in Moroccan emerald */
+button.bg-primary,
+.bg-primary {
+  background-color: var(--maa-green) !important;
+  color: #ffffff !important;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button.bg-primary:hover,
+.bg-primary:hover {
+  background-color: var(--maa-green-hover) !important;
+}
+
+/* Reasoning / tool step indicator */
+.step .step-header {
+  border-left: 3px solid var(--maa-emerald) !important;
+  background: var(--maa-surface-tint) !important;
+  border-radius: 10px !important;
+  padding: 6px 10px !important;
+}
+
+/* Starter cards grid & hover polish (theme-aware) */
+.starter-card {
+  border: 1px solid var(--maa-border-subtle) !important;
+  border-radius: 14px !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.starter-card:hover {
+  border-color: var(--maa-emerald) !important;
+  background: var(--maa-surface-tint) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 114, 54, 0.12);
+}
+
+/* Quick reply action pills below assistant messages */
+.message-actions button,
+[data-testid="action-button"] {
+  border-radius: 9999px !important;
+  font-size: 0.8125rem !important;
+  transition: all 0.15s ease;
+}
+
+/* Subtle top accent bar on ElementSidebar header without breaking light mode */
+.sidebar-header {
+  border-bottom: 2px solid var(--maa-green) !important;
+}
+
+/* Subtle custom scrollbars for sidebar & chat */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.5);
+}

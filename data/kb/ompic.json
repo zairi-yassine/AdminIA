@@ -5,6 +5,11 @@
   "organisme": ["OMPIC"],
   "duree_est": "12 à 18 mois (publication BOPI + délai d'opposition)",
   "frais_est": { "min": 800, "max": 3000, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "OMPIC", "url": "https://www.ompic.ma" },
+    { "label": "Recherche de marques OMPIC", "url": "https://www.ompic.ma/fr/recherche-marques" }
+  ],
   "documents_constitutifs": [
     "CIN (personne physique) ou Extrait RC (personne morale)",
     "Représentation de la marque (fichier haute résolution)",

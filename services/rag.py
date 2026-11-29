@@ -2,7 +2,6 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
-from chromadb import EmbeddingFunction, Documents, Embeddings
 from chromadb.utils import embedding_functions
 
 VECTORS_DIR = Path(__file__).parent.parent / "data" / "vectors"
@@ -38,8 +37,15 @@ class RAGService:
     # ------------------------------------------------------------------
 
     def index_kb(self, kb_loader: Any, force: bool = False):
+        fingerprint = (
+            kb_loader.get_kb_fingerprint()
+            if hasattr(kb_loader, "get_kb_fingerprint")
+            else ""
+        )
+        stored_hash = (self.collection.metadata or {}).get("kb_hash", "")
         if not force and self.is_indexed():
-            return
+            if not fingerprint or stored_hash == fingerprint:
+                return
 
         documents: list[str]  = []
         metadatas: list[dict] = []
@@ -79,12 +85,31 @@ class RAGService:
                 )
                 ids.append(f"{pid}_step_{step['id']}")
 
+            docs_list = procedure.get("documents_constitutifs", [])
+            recs = procedure.get("recommandations", {})
+            if docs_list or recs:
+                guidance_lines = [f"Conseils et documents — {procedure['titre']}"]
+                if docs_list:
+                    guidance_lines.append("Documents constitutifs : " + ", ".join(docs_list))
+                for k, v in recs.items():
+                    guidance_lines.append(f"- {k} : {v}")
+                documents.append("\n".join(guidance_lines))
+                metadatas.append(
+                    {"procedure_id": pid, "type": "guidance", "step_id": 0}
+                )
+                ids.append(f"{pid}_guidance")
+
         if documents:
             self.collection.upsert(
                 documents=documents,
                 metadatas=metadatas,
                 ids=ids,
             )
+            if fingerprint:
+                try:
+                    self.collection.modify(metadata={"kb_hash": fingerprint})
+                except Exception:
+                    pass
 
     # ------------------------------------------------------------------
     # Retrieval
@@ -92,14 +117,16 @@ class RAGService:
 
     def query(
         self,
-        text:         str,
-        n_results:    int        = 3,
-        procedure_id: str | None = None,
+        text:            str,
+        n_results:       int        = 3,
+        procedure_id:    str | None = None,
+        include_uploads: bool       = True,
     ) -> str:
         count = self.collection.count()
         if count == 0:
             return ""
 
+        chunks: list[str] = []
         kwargs: dict = {
             "query_texts": [text],
             "n_results":   min(n_results, count),
@@ -108,15 +135,47 @@ class RAGService:
             kwargs["where"] = {"procedure_id": procedure_id}
 
         results = self.collection.query(**kwargs)
+        if results and results.get("documents") and results["documents"][0]:
+            chunks.extend(results["documents"][0])
+        elif procedure_id:
+            fallback = self.collection.query(
+                query_texts=[text],
+                n_results=min(n_results, count),
+            )
+            if fallback and fallback.get("documents") and fallback["documents"][0]:
+                chunks.extend(fallback["documents"][0])
 
-        if not results or not results.get("documents") or not results["documents"][0]:
-            return ""
+        if include_uploads:
+            try:
+                uploads = self.collection.query(
+                    query_texts=[text],
+                    n_results=min(2, count),
+                    where={"type": "upload"},
+                )
+                if uploads and uploads.get("documents") and uploads["documents"][0]:
+                    for doc in uploads["documents"][0]:
+                        if doc not in chunks:
+                            chunks.append(doc)
+            except Exception:
+                pass
 
-        return "\n---\n".join(results["documents"][0])
+        return "\n---\n".join(chunks)
 
     # ------------------------------------------------------------------
     # Utils
     # ------------------------------------------------------------------
+
+    def index_document(self, doc_id: str, chunks: list[str], filename: str = "") -> int:
+        """Index chunks from a user-uploaded document. Returns number of chunks indexed."""
+        if not chunks:
+            return 0
+        ids       = [f"upload_{doc_id}_chunk_{i}" for i in range(len(chunks))]
+        metadatas = [
+            {"type": "upload", "filename": filename, "chunk": i}
+            for i in range(len(chunks))
+        ]
+        self.collection.upsert(documents=chunks, metadatas=metadatas, ids=ids)
+        return len(chunks)
 
     def is_indexed(self) -> bool:
         return self.collection.count() > 0

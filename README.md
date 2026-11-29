@@ -1,196 +1,113 @@
 # 🇲🇦 MAA — Morocco Administrative Agent
 
-[![CI](https://github.com/zairi-yassine/AdminIA/actions/workflows/ci.yml/badge.svg)](https://github.com/zairi-yassine/AdminIA/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.12%2B-blue)
-![Tests](https://img.shields.io/badge/tests-142%20passed-brightgreen)
-![MLflow](https://img.shields.io/badge/MLflow-tracking-orange)
+> **Assistant conversationnel guidé pour les démarches administratives marocaines
+> (Auto-Entrepreneur, SARL AU, SARL, CNSS, OMPIC, DGI, Registre de Commerce) —
+> Machine à états déterministe, RAG ChromaDB, suivi interactif React et export PDF.**
 
-> **PFA · Master Data & IA · EMSI Casablanca · 2026**  
-> Étudiant : **Yassine Zairi**
+**Stack :** Chainlit · Python 3.12 · OpenAI / Groq / OpenRouter / Ollama · ChromaDB · SQLite (WAL) · MLflow · fpdf2
 
 ---
 
-## 📋 Présentation
+## Points clés de l'architecture
 
-**MAA** (Morocco Administrative Agent) guide les citoyens et entrepreneurs marocains pas-à-pas dans leurs démarches administratives grâce à un agent IA local suivant le pattern **ReAct**.
-
-- 🤖 LLM local via **Ollama** (llama3.2 / mistral)
-- 📚 Base de connaissance JSON — 5 procédures, 27 documents
-- 🔍 Retrieval-Augmented Generation (**RAG**) avec ChromaDB
-- 💾 Sessions persistantes via **SQLite**
-- 📄 Export **PDF bilingue FR/AR**
-- 📊 Tracking des métriques via **MLflow**
-- 🌍 Interface bilingue **Français / العربية**
-
-### Procédures couvertes
-
-| ID        | Procédure                               | Durée est. |
-| --------- | --------------------------------------- | ---------- |
-| `sarl_au` | Création SARL à Associé Unique          | 2–4 sem.   |
-| `cnss`    | Immatriculation employeur CNSS          | 1–2 sem.   |
-| `ompic`   | Dépôt de marque à l'OMPIC               | 2–3 sem.   |
-| `dgi`     | Obtention de l'Identifiant Fiscal (DGI) | 3–7 jours  |
-| `rc`      | Inscription au Registre de Commerce     | 1–2 sem.   |
+1. **Parcours guidé en 5 phases (`agent/core.py`, `agent/planner.py`) :**
+   Routage hybride (mots-clés + repli LLM) → Recommandation de statut juridique → Confirmation → Collecte validée champ par champ (avec questions annexes sourcées par RAG) → Synthèse finale + PDF.
+2. **Base de connaissances structurée et RAG (`data/kb/`, `services/rag.py`) :**
+   7 procédures officielles indexées automatiquement dans ChromaDB avec détection de changement par empreinte SHA-256, plus indexation de PDF déposés par l'utilisateur (`services/pdf_reader.py`).
+3. **LLM-agnostique (`services/llm.py`) :**
+   Compatible OpenAI, Groq, OpenRouter et Ollama (local/hors-ligne) via `LLM_PROVIDER` et `LLM_MODEL`, avec streaming temps réel dans Chainlit.
+4. **Sidebar React interactive (`public/elements/ProcedureTracker.jsx`) :**
+   Suivi d'avancement en direct, checklist de pièces persistée, liens officiels et code de reprise de session (`reprendre <uuid>`).
+5. **Observabilité & confidentialité (`services/mlflow_tracker.py`, `services/session_manager.py`) :**
+   Runs MLflow isolés par session via `MlflowClient`, persistance SQLite en mode WAL et suppression complète des données à la demande (`supprimer mes données`).
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  L1 — Présentation    app.py (Streamlit · bilingue FR/AR)│
-├─────────────────────────────────────────────────────────┤
-│  L2 — Agent           AgentCore · Planner · Context      │
-│                       ReAct 5 phases : routing →         │
-│                       recommandation → confirmation →     │
-│                       collecte → complétion               │
-├─────────────────────────────────────────────────────────┤
-│  L3 — Services        LLM · KBLoader · RAGService        │
-│                       SessionManager · MLflowTracker     │
-│                       i18n · BilingualPDFGenerator       │
-├─────────────────────────────────────────────────────────┤
-│  L4 — Connaissance    data/kb/ — 5 procédures JSON       │
-│                       (27 docs indexés dans ChromaDB)    │
-├─────────────────────────────────────────────────────────┤
-│  L5 — Persistance     SQLite (sessions) · ChromaDB       │
-│                       (vecteurs) · MLflow (métriques)    │
-└─────────────────────────────────────────────────────────┘
+```text
+chainlit_app.py (UI Chainlit + streaming + PDF upload + sidebar)
+   ├── public/elements/ProcedureTracker.jsx (React sidebar)
+   └── agent/core.py (AgentCore : route → recommend → confirm → collect → complete)
+         ├── agent/planner.py (Plan, StepStatus, progression, undo)
+         ├── agent/validators.py (CIN, montants MAD, dates, énumérations)
+         ├── services/kb_loader.py (7 procédures JSON + empreinte SHA-256)
+         ├── services/recommender.py (Arbre de décision juridique)
+         ├── services/rag.py (ChromaDB PersistentClient + uploads PDF)
+         ├── services/llm.py (OpenAI / Groq / OpenRouter / Ollama)
+         ├── services/session_manager.py + data/db.py (SQLite WAL)
+         └── services/mlflow_tracker.py (MlflowClient isolé par session)
 ```
 
 ---
 
-## ⚙️ Prérequis
+## Démarrage rapide
 
-- [uv](https://github.com/astral-sh/uv) ≥ 0.4
-- **Option 1** : [Ollama](https://ollama.com) installé et en cours d'exécution (LLM local)
-- **Option 2** : Clé API [Groq](https://console.groq.com) (LLM distant ultra-rapide)
-- **Option 3** : Clé API [OpenRouter](https://openrouter.ai) (LLM distant)
-- Python 3.12+ (géré automatiquement par uv)
+```bash
+# 1. Installer les dépendances (avec uv)
+uv sync --all-groups
 
----
+# 2. Configurer l'environnement
+cp .env.example .env
+# Renseigner LLM_PROVIDER (ollama | groq | openrouter | openai) et la clé API si nécessaire
 
-## 🚀 Installation
-
-```powershell
-# 1. Cloner le dépôt
-git clone https://github.com/zairi-yassine/AdminIA.git
-cd AdminIA
-
-# 2. Installer les dépendances
-uv sync
-
-# 3. Configurer l'environnement
-Copy-Item .env.example .env
-# Éditer .env pour choisir le provider LLM :
-#   LLM_PROVIDER=groq    # ou ollama | openrouter
-#   LLM_MODEL=llama-3.3-70b-versatile  # modèle Groq
-
-# 4. Si Ollama : télécharger le modèle
-ollama pull llama3.2
-```
-
-## ▶️ Lancement
-
-```powershell
-# Si Ollama : Terminal 1 — Laisser ouvert
-ollama serve
-
-# Terminal 2 — Application web
-uv run streamlit run app.py
-# → http://localhost:8501
-
-# Terminal 3 (optionnel) — Dashboard MLflow
-uv run mlflow ui --backend-store-uri sqlite:///data/mlflow.db
-# → http://localhost:5000
+# 3. Lancer l'interface Chainlit
+uv run chainlit run chainlit_app.py -w
 ```
 
 ---
 
-## 🧪 Tests
+## Tests
 
-```powershell
-uv run pytest tests/ -v
-# → 142 passed ✅
+```bash
+uv run pytest -v
 ```
 
-| Suite de tests            | Tests   | Couverture               |
-| ------------------------- | ------- | ------------------------ |
-| `test_planner.py`         | 25      | Planner + StepStatus     |
-| `test_recommender.py`     | 23      | Moteur de recommandation |
-| `test_i18n.py`            | 27      | Traductions FR/AR        |
-| `test_mlflow_tracker.py`  | 21      | MLflowTracker lifecycle  |
-| `test_rag.py`             | 13      | RAGService + ChromaDB    |
-| `test_session_manager.py` | 16      | SQLite persistence       |
-| `test_doc_gen.py`         | 9       | PDFGenerator             |
-| `test_pdf_bilingual.py`   | 8       | BilingualPDFGenerator    |
-| **Total**                 | **142** | **100 %**                |
+| Fichier | Couverture |
+|---|---|
+| `tests/test_agent_phases.py` | Phases de l'agent, routage hybride LLM, questions annexes RAG, validation, undo/skip/reprise |
+| `tests/test_kb_and_recommender.py` | Chargement des 7 procédures KB, détection d'intention, empreinte KB, arbre de décision |
+| `tests/test_validators.py` | Validation CIN, capitaux, dates, entiers et régimes |
+| `tests/test_planner_completion.py` | Progression du planificateur et étapes sans champs requis |
+| `tests/test_rag_and_mlflow.py` | Ré-indexation auto RAG, uploads PDF et isolation concurrente MLflow |
+| `tests/test_session_data_lifecycle.py` | Persistance SQLite, réouverture d'étape et suppression de session |
+| `tests/test_pdf_generation.py` | Génération PDF `fpdf2` et compatibilité `cl.Pdf` |
+| `tests/test_tracker_props.py` | Props de la sidebar `ProcedureTracker` |
 
 ---
 
-## 📁 Structure du projet
+## Structure du projet
 
-```
+```text
 MAA/
-├── .github/workflows/
-│   └── ci.yml                  # GitHub Actions CI (Python 3.12 / 3.13)
+├── chainlit_app.py                  # Point d'entrée Chainlit
+├── chainlit.md                      # Écran d'accueil & confidentialité
 ├── agent/
-│   ├── core.py                 # AgentCore — boucle ReAct 5 phases
-│   ├── planner.py              # Planner — orchestration KB-driven
-│   └── context.py              # ContextManager — mémoire session
+│   ├── core.py                      # Machine à états & orchestration RAG/LLM
+│   ├── planner.py                   # Gestion des étapes et progression
+│   ├── context.py                   # Historique et informations collectées
+│   └── validators.py                # Validation et normalisation des champs
 ├── services/
-│   ├── llm.py                  # LLMService — Ollama / OpenRouter
-│   ├── kb_loader.py            # KBLoader — 5 procédures JSON
-│   ├── rag.py                  # RAGService — ChromaDB (Jour 5)
-│   ├── session_manager.py      # SessionManager — SQLite (Jour 3)
-│   ├── recommender.py          # Recommender — profil juridique (Jour 2)
-│   ├── i18n.py                 # Traductions FR/AR (Jour 6)
-│   └── mlflow_tracker.py       # MLflowTracker (Jour 7)
+│   ├── kb_loader.py                 # Chargement KB JSON & routage mots-clés
+│   ├── recommender.py               # Recommandation de statut juridique
+│   ├── rag.py                       # Vectorisation & recherche ChromaDB
+│   ├── pdf_reader.py                # Extraction et découpage PDF
+│   ├── llm.py                       # Client LLM multi-fournisseurs + streaming
+│   ├── session_manager.py           # CRUD sessions SQLite
+│   └── mlflow_tracker.py            # Suivi MLflow isolé par session
 ├── tools/
-│   ├── doc_gen.py              # PDFGenerator — résumé FR (Jour 4)
-│   └── pdf_bilingual.py        # BilingualPDFGenerator — FR+AR (Jour 6)
+│   └── doc_gen.py                   # Génération du plan d'action PDF
 ├── data/
-│   ├── kb/                     # 5 procédures JSON (27 documents)
-│   ├── db.py                   # Initialisation SQLite
-│   ├── sessions.db             # Base de données sessions (git-ignoré)
-│   ├── vectors/                # Embeddings ChromaDB (git-ignoré)
-│   └── mlflow.db               # Métriques MLflow (git-ignoré)
-├── tests/                      # 142 tests unitaires
-├── docs/                       # Documentation par jour (JOUR1 → JOUR8)
-├── app.py                      # Interface Streamlit bilingue
-├── pyproject.toml              # Dépendances (uv)
-└── requirements.txt            # Dépendances pip
+│   ├── db.py                        # Schéma SQLite (WAL + FK cascade)
+│   └── kb/                          # 7 fiches procédures (JSON)
+├── public/
+│   ├── elements/ProcedureTracker.jsx
+│   └── stylesheet.css
+└── tests/                           # 20 tests automatisés
 ```
 
 ---
 
-## 🌍 Variables d'environnement
+## Licence
 
-Créer un fichier `.env` à la racine :
-
-```env
-LLM_PROVIDER=ollama          # ollama | openrouter
-LLM_MODEL=llama3.2           # llama3.2 | mistral | ...
-OPENROUTER_API_KEY=          # requis uniquement si LLM_PROVIDER=openrouter
-```
-
----
-
-## 📊 Métriques du projet (8 jours)
-
-| Jour | Livrable                                           | Tests cumulés |
-| ---- | -------------------------------------------------- | ------------- |
-| J1   | KBLoader + Planner + SQLite + Streamlit v0.1       | 25            |
-| J2   | Recommender + ContextManager + SessionManager v0.2 | 64            |
-| J3   | Multi-sessions SQLite + Sidebar + App v0.3         | 80            |
-| J4   | PDFGenerator + fpdf2 + App v0.4                    | 89            |
-| J5   | RAGService + ChromaDB + App v0.5                   | 102           |
-| J6   | i18n FR/AR + BilingualPDF + RTL + App v0.6         | 121           |
-| J7   | MLflowTracker + Dashboard + App v0.7               | 142           |
-| J8   | CI/CD GitHub Actions + README + Docs finale        | 142           |
-
----
-
-## 📄 Licence
-
-Projet académique — EMSI Casablanca 2026.  
-Tous droits réservés © Yassine Zairi.
+Projet académique — EMSI Casablanca 2026. © Yassine Zairi

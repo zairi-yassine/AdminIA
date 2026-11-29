@@ -1,15 +1,21 @@
 {
   "id": "dgi",
   "titre": "Obtention de l'Identifiant Fiscal (IF) — DGI",
-  "description": "Procédure d'inscription à la Direction Générale des Impôts pour obtenir l'identifiant fiscal et choisir le régime TVA.",
+  "description": "Procédure d'inscription à la Direction Générale des Impôts pour obtenir l'identifiant fiscal (IF), la taxe professionnelle (TP) et activer le portail SIMPL.",
   "organisme": ["DGI"],
   "duree_est": "1 à 3 jours ouvrables",
   "frais_est": { "min": 0, "max": 0, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Direction Générale des Impôts (DGI)", "url": "https://www.tax.gov.ma" },
+    { "label": "Portail SIMPL (DGI)", "url": "https://www.simpl.tax.gov.ma" }
+  ],
   "documents_constitutifs": [
     "Extrait RC (Registre de Commerce)",
+    "Attestation ICE (Identifiant Commun de l'Entreprise)",
     "Statuts de la société (copie certifiée)",
     "CIN du gérant (copie certifiée)",
-    "Justificatif du siège social (bail commercial ou titre de propriété)"
+    "Justificatif du siège social (bail commercial, domiciliation ou titre de propriété)"
   ],
   "etapes": [
     {
@@ -21,9 +27,9 @@
       "labels_infos": {
         "raison_sociale": "Raison sociale exacte de l'entreprise (telle qu'inscrite au RC)",
         "forme_juridique": "Forme juridique (ex: SARL AU, SARL, SA, SNC, Auto-entrepreneur…)",
-        "rc_numero": "Numéro d'inscription au Registre de Commerce"
+        "rc_numero": "Numéro d'inscription au Registre de Commerce (et ICE si déjà attribué)"
       },
-      "docs_requis": ["Extrait RC", "Statuts de la société"],
+      "docs_requis": ["Extrait RC", "Attestation ICE", "Statuts de la société"],
       "frais": 0,
       "delai": "—",
       "lien_officiel": ""
@@ -48,27 +54,28 @@
       "id": 3,
       "titre": "Dépôt du dossier à la DGI",
       "organisme": "DGI",
-      "description": "Dépôt du formulaire d'inscription et des pièces justificatives à la Direction Régionale des Impôts compétente.",
+      "description": "Dépôt du formulaire d'inscription (ou traitement automatique via guichet unique CRI) et des pièces justificatives à la Direction Régionale des Impôts compétente.",
       "infos_requises": ["direction_dgi_ville"],
       "labels_infos": {
         "direction_dgi_ville": "Ville de la Direction Régionale des Impôts compétente (ex: Casablanca, Rabat, Marrakech, Fès, Tanger…)"
       },
       "docs_requis": [
-        "Formulaire DGI inscription (formulaire ADN, disponible sur tax.gov.ma)",
-        "Extrait RC (original)",
+        "Formulaire DGI d'inscription à la Taxe Professionnelle et à l'IF (disponible sur tax.gov.ma)",
+        "Extrait RC (original ou copie certifiée)",
+        "Attestation ICE",
         "Statuts de la société (copie certifiée)",
         "CIN du gérant (copie certifiée)",
-        "Bail commercial ou titre de propriété du siège social"
+        "Bail commercial, domiciliation ou titre de propriété du siège social"
       ],
       "frais": 0,
-      "delai": "Traitement immédiat au guichet",
+      "delai": "Traitement immédiat au guichet ou via CRI",
       "lien_officiel": "https://www.tax.gov.ma"
     },
     {
       "id": 4,
-      "titre": "Réception de l'Identifiant Fiscal",
+      "titre": "Réception de l'Identifiant Fiscal et activation SIMPL",
       "organisme": "DGI",
-      "description": "Réception de l'attestation d'identifiant fiscal et activation du compte fiscal en ligne (portail SIMPL).",
+      "description": "Réception de l'attestation d'identifiant fiscal (IF) et de taxe professionnelle (TP), puis activation de l'espace fiscal en ligne (portail SIMPL).",
       "infos_requises": [],
       "labels_infos": {},
       "docs_requis": [],
@@ -78,10 +85,10 @@
     }
   ],
   "recommandations": {
-    "tva_seuil": "TVA obligatoire si CA annuel > 500 000 MAD — en dessous de ce seuil, vous en êtes exonéré",
-    "is_regime": "Impôt sur les Sociétés (IS) : 10% pour bénéfice < 300K MAD, 20% pour 300K–1M MAD, 31% au-delà",
-    "simpl": "Activez votre espace SIMPL (simpl.tax.gov.ma) dès réception de l'IF pour les déclarations en ligne",
-    "conseil": "L'IF est obligatoire sur toutes les factures émises — ne démarrez pas la facturation sans lui",
-    "patente": "La taxe professionnelle (ex-patente) est également à déclarer à la DGI en même temps que l'IF"
+    "tva_seuil": "Assujettissement TVA obligatoire si CA annuel taxable >= 500 000 MAD (régime encaissements par défaut, option débit possible)",
+    "ice": "Vérifiez que votre ICE (15 chiffres) correspond bien à votre dossier DGI et figure sur toutes vos factures avec votre IF",
+    "simpl": "Activez votre espace SIMPL (simpl.tax.gov.ma) dès réception de l'IF pour toutes les télédéclarations et télépaiements",
+    "conseil": "L'IF et l'ICE sont obligatoires sur toutes les factures émises — ne démarrez pas la facturation sans eux",
+    "patente": "L'inscription à la Taxe Professionnelle (ex-patente) est effectuée simultanément avec la demande d'IF (exonération possible les 5 premières années)"
   }
 }

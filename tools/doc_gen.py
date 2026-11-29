@@ -1,4 +1,6 @@
+import re
 from datetime import datetime
+
 from fpdf import FPDF
 
 _STATUS_LABELS = {
@@ -24,7 +26,7 @@ class PDFGenerator:
         session_id:     str = "",
     ) -> bytes:
         pdf = FPDF()
-        pdf.set_auto_page_break(auto=True, margin=15)
+        pdf.set_auto_page_break(auto=True, margin=18)
         pdf.add_page()
 
         self._header(pdf, procedure, session_id)
@@ -57,8 +59,8 @@ class PDFGenerator:
         pdf.set_y(38)
 
         pdf.set_font("Helvetica", "B", 13)
-        pdf.cell(0, 9, self._safe(procedure.get("titre", "Procedure")),
-                 new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(0, 8, self._safe(procedure.get("titre", "Procedure")),
+                       new_x="LMARGIN", new_y="NEXT")
         pdf.set_font("Helvetica", "", 8)
         pdf.set_text_color(*_LIGHT)
         pdf.cell(0, 5,
@@ -97,27 +99,27 @@ class PDFGenerator:
             statut_str = _STATUS_LABELS.get(statut_val, statut_val)
 
             titre_step = self._safe(f"  {step['id']}. {step['titre']}")
-            org_step   = self._safe(step.get('organisme', '-'))
+            org_step   = self._safe(step.get("organisme", "-"))
             pdf.set_font("Helvetica", "B", 10)
             pdf.set_text_color(*_DARK)
-            pdf.cell(130, 7, titre_step)
-            pdf.set_font("Helvetica", "", 9)
-            pdf.cell(0, 7, f"[{org_step}]",
-                     new_x="LMARGIN", new_y="NEXT")
+            pdf.multi_cell(0, 6, f"{titre_step}  [{org_step}]",
+                           new_x="LMARGIN", new_y="NEXT")
 
             pdf.set_font("Helvetica", "", 8)
             pdf.set_text_color(*_LIGHT)
-            delai_str = self._safe(step.get('delai', '-'))
-            pdf.cell(0, 5,
-                     f"     Statut : {statut_str}  |  "
-                     f"Delai : {delai_str}  |  "
-                     f"Frais : {step.get('frais', 0)} MAD",
-                     new_x="LMARGIN", new_y="NEXT")
+            delai_str = self._safe(step.get("delai", "-"))
+            pdf.multi_cell(
+                0, 5,
+                f"     Statut : {statut_str}  |  "
+                f"Delai : {delai_str}  |  "
+                f"Frais : {step.get('frais', 0)} MAD",
+                new_x="LMARGIN", new_y="NEXT",
+            )
             docs = step.get("docs_requis", [])
             if docs:
-                docs_str = self._safe(', '.join(docs))
-                pdf.cell(0, 5, f"     Documents : {docs_str}",
-                         new_x="LMARGIN", new_y="NEXT")
+                docs_str = self._safe(", ".join(docs))
+                pdf.multi_cell(0, 5, f"     Documents : {docs_str}",
+                               new_x="LMARGIN", new_y="NEXT")
             pdf.set_text_color(*_DARK)
             pdf.ln(2)
 
@@ -148,18 +150,26 @@ class PDFGenerator:
         pdf.ln(2)
 
     def _row(self, pdf: FPDF, label: str, value: str):
+        label_w = 58
+        x_start = pdf.l_margin
+        y_start = pdf.get_y()
         pdf.set_font("Helvetica", "B", 9)
         pdf.set_text_color(*_DARK)
-        pdf.cell(58, 6, f"  {self._safe(label)} :")
+        pdf.set_xy(x_start, y_start)
+        pdf.cell(label_w, 6, f"  {self._safe(label)} :")
+
         pdf.set_font("Helvetica", "", 9)
         pdf.set_text_color(60, 60, 60)
-        pdf.cell(0, 6, self._safe(value), new_x="LMARGIN", new_y="NEXT")
+        pdf.set_xy(x_start + label_w, y_start)
+        pdf.multi_cell(0, 6, self._safe(value), new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(*_DARK)
 
     @staticmethod
     def _safe(text: str) -> str:
         _MAP = {"\u2014": "-", "\u2013": "-", "\u2019": "'",
-                "\u2018": "'", "\u201c": '"', "\u201d": '"'}
+                "\u2018": "'", "\u201c": '"', "\u201d": '"',
+                "\u00b7": ".", "\u2026": "..."}
         for src, dst in _MAP.items():
             text = text.replace(src, dst)
+        text = re.sub(r"[\ud800-\udfff]", "", text)
         return text.encode("latin-1", errors="ignore").decode("latin-1")

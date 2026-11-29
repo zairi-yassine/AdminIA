@@ -1,26 +1,29 @@
+import re
+import unicodedata
+
 LEGAL_STATUS_INFO: dict[str, dict] = {
     "auto_entrepreneur": {
         "nom": "Auto-Entrepreneur",
         "description": (
-            "Statut simplifié pour les activités individuelles de service "
-            "ou d'artisanat avec chiffre d'affaires limité."
+            "Statut simplifié pour les activités individuelles de service, "
+            "commerce ou d'artisanat avec chiffre d'affaires plafonné."
         ),
         "avantages": [
-            "Création en 24h via le portail en ligne (auto-entrepreneur.ma)",
+            "Inscription rapide via le portail en ligne (rn.auto-entrepreneur.ma)",
             "Comptabilité ultra-simplifiée (pas de bilan obligatoire)",
-            "Cotisations proportionnelles au CA réel",
-            "Zéro charge si pas de chiffre d'affaires",
+            "Contribution fiscale libératoire proportionnelle au CA encaissé",
+            "Zéro impôt si pas de chiffre d'affaires",
             "Pas de capital minimum requis",
         ],
         "inconvenients": [
-            "Plafond CA : 500 000 MAD/an (services) ou 2 000 000 MAD/an (commerce)",
+            "Plafond CA : 500 000 MAD/an (services/artisanat) ou 2 000 000 MAD/an (commerce/industrie)",
             "Responsabilité illimitée sur le patrimoine personnel",
             "Impossible de récupérer la TVA",
             "Difficile d'embaucher des salariés",
         ],
-        "ideal_pour": "Freelances, consultants, artisans solo avec faible CA",
-        "lien_officiel": "https://auto-entrepreneur.ma",
-        "procedure_maa": None,
+        "ideal_pour": "Freelances, consultants, artisans et petits commerçants solo sous les plafonds CA",
+        "lien_officiel": "https://rn.auto-entrepreneur.ma",
+        "procedure_maa": "auto_entrepreneur",
     },
     "sarl_au": {
         "nom": "SARL à Associé Unique (SARL AU)",
@@ -32,17 +35,17 @@ LEGAL_STATUS_INFO: dict[str, dict] = {
             "Capital minimum symbolique : 1 MAD légalement",
             "Responsabilité limitée à l'apport (patrimoine personnel protégé)",
             "Forte crédibilité bancaire et commerciale",
-            "IS réduit à 10% pour bénéfice net < 300 000 MAD/an",
+            "IS progressif avec taux réduit pour les petits bénéfices",
             "Facilement transformable en SARL multi-associés",
         ],
         "inconvenients": [
-            "Frais de création : 3 000 à 5 000 MAD",
+            "Frais de création : ~1 500 à 5 000 MAD",
             "Comptabilité certifiée obligatoire",
-            "Durée de création : 2 à 4 semaines",
-            "Assemblée générale annuelle obligatoire",
+            "Durée de création : 1 à 3 semaines",
+            "Décisions annuelles formalisées (PV)",
         ],
-        "ideal_pour": "Entrepreneur solo avec CA > 500K MAD ou besoin de crédibilité B2B",
-        "lien_officiel": "https://www.registrecommerce.ma",
+        "ideal_pour": "Entrepreneur solo dépassant les plafonds Auto-Entrepreneur ou visant des clients B2B",
+        "lien_officiel": "https://www.directentreprise.ma",
         "procedure_maa": "sarl_au",
     },
     "sarl": {
@@ -60,11 +63,11 @@ LEGAL_STATUS_INFO: dict[str, dict] = {
         "inconvenients": [
             "Nécessite un accord formel entre associés (pacte recommandé)",
             "Gestion plus complexe qu'une SARL AU",
-            "Risque de conflits entre associés",
+            "Risque de blocage sans pacte d'associés",
         ],
         "ideal_pour": "2 à 50 associés avec parts et responsabilités à répartir",
-        "lien_officiel": "https://www.registrecommerce.ma",
-        "procedure_maa": None,
+        "lien_officiel": "https://www.directentreprise.ma",
+        "procedure_maa": "sarl",
     },
     "sa": {
         "nom": "Société Anonyme (SA)",
@@ -84,7 +87,7 @@ LEGAL_STATUS_INFO: dict[str, dict] = {
             "Gouvernance lourde (Conseil d'Administration, DG, Commissaire aux Comptes)",
             "Coûts de fonctionnement élevés",
         ],
-        "ideal_pour": "Grands projets, capital > 300K MAD, 5+ actionnaires, ambition Bourse",
+        "ideal_pour": "Grands projets, capital >= 300K MAD, 5+ actionnaires, ambition Bourse",
         "lien_officiel": "https://www.registrecommerce.ma",
         "procedure_maa": None,
     },
@@ -121,6 +124,13 @@ _PROFILE_QUESTIONS: list[dict] = [
     },
 ]
 
+_ACTIVITY_ALIASES: dict[str, tuple[str, ...]] = {
+    "service":   ("service", "prestation", "conseil", "consulting", "freelance", "it", "tech", "logiciel", "digital"),
+    "commerce":  ("commerce", "vente", "negoce", "e-commerce", "ecommerce", "distribution", "boutique", "achat"),
+    "artisanat": ("artisan", "artisanat", "metier"),
+    "industrie": ("industr", "fabrication", "production", "usine"),
+}
+
 
 class Recommender:
 
@@ -138,6 +148,23 @@ class Recommender:
                 return q["key"], q["label"]
         return None
 
+    def validate_answer(self, key: str, value: str) -> tuple[bool, str | None]:
+        raw = value.strip()
+        if not raw:
+            return False, "Merci d'indiquer une réponse pour continuer."
+        if key == "nb_associes":
+            parsed = self._try_parse_int(raw)
+            if parsed is None or parsed < 1:
+                return False, "Indiquez un nombre entier d'associés d'au moins 1 (ex: `1`, `2`, `5`)."
+        elif key in ("ca_previsionnel", "capital_disponible"):
+            parsed = self._try_parse_float(raw)
+            if parsed is None or parsed < 0:
+                return False, "Indiquez un montant en MAD (ex: `200000`, `200k`, `0`)."
+        elif key == "type_activite":
+            if len(raw) < 2:
+                return False, "Précisez votre type d'activité (service, commerce, artisanat ou industrie)."
+        return True, None
+
     def record(self, key: str, value: str):
         self.collected[key] = value.strip()
 
@@ -149,13 +176,15 @@ class Recommender:
     # ------------------------------------------------------------------
 
     def analyze(self) -> dict:
-        nb      = self._parse_int(self.collected.get("nb_associes",      "1"))
-        ca      = self._parse_float(self.collected.get("ca_previsionnel",  "0"))
-        capital = self._parse_float(self.collected.get("capital_disponible", "0"))
-        activite = self.collected.get("type_activite", "service").lower()
+        nb       = self._parse_int(self.collected.get("nb_associes",      "1"))
+        ca       = self._parse_float(self.collected.get("ca_previsionnel",  "0"))
+        capital  = self._parse_float(self.collected.get("capital_disponible", "0"))
+        activite = self._normalize_activity(self.collected.get("type_activite", "service"))
 
-        if nb == 1:
-            if ca < 500_000 and activite in ("service", "artisanat"):
+        if nb <= 1:
+            if activite in ("service", "artisanat") and ca <= 500_000:
+                status_id = "auto_entrepreneur"
+            elif activite == "commerce" and ca <= 2_000_000:
                 status_id = "auto_entrepreneur"
             else:
                 status_id = "sarl_au"
@@ -184,10 +213,10 @@ class Recommender:
         info = self.result["status_info"]
         lines = [
             f"Statut recommandé : {info['nom']}",
-            f"",
+            "",
             f"{info['description']}",
-            f"",
-            f"Avantages :",
+            "",
+            "Avantages :",
         ]
         for av in info["avantages"]:
             lines.append(f"  + {av}")
@@ -216,19 +245,47 @@ class Recommender:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _parse_int(value: str) -> int:
-        try:
-            return int("".join(c for c in str(value) if c.isdigit()) or "1")
-        except ValueError:
-            return 1
+    def _strip_accents(text: str) -> str:
+        return unicodedata.normalize("NFD", text.lower()).encode("ascii", "ignore").decode()
+
+    @classmethod
+    def _normalize_activity(cls, value: str) -> str:
+        norm = cls._strip_accents(value)
+        for canonical, keywords in _ACTIVITY_ALIASES.items():
+            if any(kw in norm for kw in keywords):
+                return canonical
+        return norm.strip() or "service"
 
     @staticmethod
-    def _parse_float(value: str) -> float:
-        try:
-            cleaned = "".join(c for c in str(value) if c.isdigit() or c == ".")
-            return float(cleaned or "0")
-        except ValueError:
-            return 0.0
+    def _try_parse_int(value: str) -> int | None:
+        cleaned = re.sub(r"(?<=\d)\s+(?=\d)", "", str(value))
+        match = re.search(r"\d+", cleaned)
+        return int(match.group()) if match else None
+
+    @classmethod
+    def _parse_int(cls, value: str) -> int:
+        parsed = cls._try_parse_int(value)
+        return parsed if parsed is not None else 1
+
+    @staticmethod
+    def _try_parse_float(value: str) -> float | None:
+        text = str(value).lower().strip()
+        text = re.sub(r"(?<=\d)[\s\u00a0]+(?=\d)", "", text)
+        match = re.search(r"(\d+(?:[.,]\d+)?)\s*(k|m|millions?|mille)?", text)
+        if not match:
+            return None
+        num = float(match.group(1).replace(",", "."))
+        suffix = (match.group(2) or "").lower()
+        if suffix in ("k", "mille"):
+            num *= 1_000
+        elif suffix.startswith("m"):
+            num *= 1_000_000
+        return num
+
+    @classmethod
+    def _parse_float(cls, value: str) -> float:
+        parsed = cls._try_parse_float(value)
+        return parsed if parsed is not None else 0.0
 
     def reset(self):
         self.__init__()

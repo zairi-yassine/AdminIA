@@ -1,0 +1,88 @@
+{
+  "id": "auto_entrepreneur",
+  "titre": "Inscription au statut d'Auto-Entrepreneur",
+  "description": "Procédure d'inscription au Registre National de l'Auto-Entrepreneur (RNAE) via le portail officiel auto-entrepreneur.ma et dépôt en agence partenaire (Barid Al-Maghrib / banques).",
+  "organisme": ["Maroc PME", "Barid Al-Maghrib", "DGI", "CNSS"],
+  "duree_est": "2 à 5 jours ouvrables",
+  "frais_est": { "min": 0, "max": 0, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Portail Auto-Entrepreneur Maroc", "url": "https://rn.auto-entrepreneur.ma" },
+    { "label": "Maroc PME", "url": "https://marocpme.gov.ma" }
+  ],
+  "documents_constitutifs": [
+    "CIN (original + copie)",
+    "Photo d'identité récente",
+    "Justificatif d'adresse / domicile",
+    "Formulaire d'inscription imprimé depuis le portail RNAE"
+  ],
+  "etapes": [
+    {
+      "id": 1,
+      "titre": "Identité et coordonnées",
+      "organisme": "—",
+      "description": "Collecte des informations personnelles pour le dossier d'auto-entrepreneur.",
+      "infos_requises": ["nom_complet", "cin", "adresse"],
+      "labels_infos": {
+        "nom_complet": "Votre nom complet (prénom et nom de famille)",
+        "cin": "Numéro de votre Carte d'Identité Nationale (CIN)",
+        "adresse": "Votre adresse de résidence / domiciliation"
+      },
+      "docs_requis": ["CIN (original + copie)", "Justificatif d'adresse"],
+      "frais": 0,
+      "delai": "—",
+      "lien_officiel": ""
+    },
+    {
+      "id": 2,
+      "titre": "Activité et chiffres prévisionnels",
+      "organisme": "—",
+      "description": "Définition de la nature d'activité (services, commerce, industrie ou artisanat) pour vérifier l'éligibilité aux plafonds de chiffre d'affaires.",
+      "infos_requises": ["activite_principale", "categorie_activite"],
+      "labels_infos": {
+        "activite_principale": "Description de votre activité (ex: développement web, graphisme, vente en ligne, menuiserie…)",
+        "categorie_activite": "Catégorie : 'prestation de services', 'commerce', 'industrie' ou 'artisanat'"
+      },
+      "docs_requis": [],
+      "frais": 0,
+      "delai": "—",
+      "lien_officiel": "https://rn.auto-entrepreneur.ma"
+    },
+    {
+      "id": 3,
+      "titre": "Pré-inscription en ligne et dépôt en guichet",
+      "organisme": "Maroc PME / Barid Al-Maghrib",
+      "description": "Création du compte et saisie de la demande sur rn.auto-entrepreneur.ma, impression du formulaire signé puis dépôt en agence partenaire (Barid Al-Maghrib ou banque partenaire).",
+      "infos_requises": ["ville_depot"],
+      "labels_infos": {
+        "ville_depot": "Ville de dépôt du dossier (ex: Casablanca, Rabat, Marrakech, Tanger…)"
+      },
+      "docs_requis": [
+        "Formulaire d'inscription RNAE signé",
+        "CIN (original + copie)",
+        "Photo d'identité récente"
+      ],
+      "frais": 0,
+      "delai": "Validation immédiate au guichet + 2 à 5 jours pour l'ICE",
+      "lien_officiel": "https://rn.auto-entrepreneur.ma"
+    },
+    {
+      "id": 4,
+      "titre": "Obtention de la carte, de l'ICE et de l'IF",
+      "organisme": "DGI / CNSS",
+      "description": "Réception de l'attestation d'inscription au RNAE avec votre ICE, votre Identifiant Fiscal (IF) et l'affiliation AMO/CNSS des travailleurs non-salariés.",
+      "infos_requises": [],
+      "labels_infos": {},
+      "docs_requis": [],
+      "frais": 0,
+      "delai": "2 à 5 jours ouvrables",
+      "lien_officiel": "https://rn.auto-entrepreneur.ma"
+    }
+  ],
+  "recommandations": {
+    "plafonds_ca": "Plafond annuel de CA : 200 000 MAD pour les prestations de services (à surveiller selon activité/Loi de Finances, jusqu'à 500 000 MAD services / 2 000 000 MAD commerce/industrie/artisanat selon seuils RNAE)",
+    "impot_liberatoire": "Contribution fiscale simplifiée : 0,5% du CA encaissé (commerce/industrie/artisanat) ou 1% du CA encaissé (prestations de services), déclarée trimestriellement",
+    "amo": "L'affiliation à l'AMO (Assurance Maladie Obligatoire) auprès de la CNSS est obligatoire pour les auto-entrepreneurs",
+    "ice": "Votre ICE est attribué automatiquement et doit figurer sur chaque facture"
+  }
+}

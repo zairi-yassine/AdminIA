@@ -1,23 +1,28 @@
 {
   "id": "rc",
   "titre": "Inscription au Registre de Commerce (RC)",
-  "description": "Procédure d'immatriculation au Registre de Commerce auprès du Tribunal de Commerce compétent.",
-  "organisme": ["Tribunal de Commerce", "Secrétariat-Greffe"],
+  "description": "Procédure d'immatriculation au Registre de Commerce auprès du Tribunal de Commerce compétent ou via le guichet unique CRI / DirectEntreprise.",
+  "organisme": ["Tribunal de Commerce", "Secrétariat-Greffe", "CRI"],
   "duree_est": "3 à 7 jours ouvrables",
   "frais_est": { "min": 300, "max": 500, "devise": "MAD" },
+  "derniere_verification": "2026-01",
+  "sources": [
+    { "label": "Registre de Commerce", "url": "https://www.registrecommerce.ma" },
+    { "label": "DirectEntreprise (CRI / OMPIC)", "url": "https://www.directentreprise.ma" }
+  ],
   "documents_constitutifs": [
-    "Statuts notariés (original + copies certifiées)",
+    "Statuts signés et enregistrés (sous seing privé ou notariés)",
     "Certificat Négatif OMPIC",
-    "Attestation de dépôt du capital bancaire",
+    "Attestation de dépôt du capital bancaire (si applicable)",
     "CIN du gérant (copies certifiées)",
-    "Justificatif du siège social (bail ou titre de propriété)"
+    "Justificatif du siège social (bail, domiciliation ou titre de propriété)"
   ],
   "etapes": [
     {
       "id": 1,
       "titre": "Vérification des documents constitutifs",
       "organisme": "—",
-      "description": "Collecte et vérification de tous les documents nécessaires avant de se rendre au Tribunal.",
+      "description": "Collecte et vérification de tous les documents nécessaires avant dépôt au Tribunal ou via le CRI.",
       "infos_requises": ["raison_sociale", "forme_juridique", "ville_tribunal"],
       "labels_infos": {
         "raison_sociale": "Raison sociale de la société (telle que dans les statuts)",
@@ -25,9 +30,9 @@
         "ville_tribunal": "Ville du Tribunal de Commerce compétent (ex: Casablanca, Rabat, Fès, Marrakech, Tanger…)"
       },
       "docs_requis": [
-        "Statuts notariés (original)",
+        "Statuts enregistrés",
         "Certificat Négatif OMPIC",
-        "Attestation bancaire de dépôt du capital"
+        "Attestation bancaire de dépôt du capital (si capital >= 100 000 MAD)"
       ],
       "frais": 0,
       "delai": "—",
@@ -37,14 +42,14 @@
       "id": 2,
       "titre": "Remplissage du formulaire RC",
       "organisme": "Tribunal de Commerce",
-      "description": "Compléter le formulaire officiel d'inscription au Registre de Commerce.",
+      "description": "Compléter le formulaire officiel d'inscription au Registre de Commerce (modèle 1 / formulaire unique DirectEntreprise).",
       "infos_requises": ["objet_social", "capital_social", "date_constitution"],
       "labels_infos": {
         "objet_social": "Objet social (activité de la société telle que définie dans les statuts)",
         "capital_social": "Montant du capital social (en MAD)",
         "date_constitution": "Date de constitution de la société (date de signature des statuts, format JJ/MM/AAAA)"
       },
-      "docs_requis": ["Formulaire RC (disponible au guichet du Tribunal de Commerce)"],
+      "docs_requis": ["Formulaire RC (disponible au greffe du Tribunal de Commerce ou sur directentreprise.ma)"],
       "frais": 0,
       "delai": "—",
       "lien_officiel": "https://www.registrecommerce.ma"
@@ -53,26 +58,26 @@
       "id": 3,
       "titre": "Dépôt du dossier complet et paiement",
       "organisme": "Tribunal de Commerce",
-      "description": "Dépôt officiel du dossier complet au greffe du Tribunal et paiement des droits d'inscription.",
+      "description": "Dépôt officiel du dossier complet au greffe du Tribunal (ou via CRI) et paiement des droits d'inscription.",
       "infos_requises": [],
       "labels_infos": {},
       "docs_requis": [
         "Formulaire RC complété et signé",
-        "Statuts notariés (original + 2 copies certifiées)",
+        "Statuts enregistrés (original + copies certifiées)",
         "Certificat Négatif OMPIC",
-        "Attestation de dépôt du capital bancaire",
+        "Attestation de dépôt du capital bancaire (si applicable)",
         "CIN du gérant (2 copies certifiées)",
-        "Justificatif du siège social (bail ou titre de propriété)"
+        "Justificatif du siège social (bail, domiciliation ou titre de propriété)"
       ],
       "frais": 350,
       "delai": "Traitement immédiat — dossier enregistré le jour du dépôt",
-      "lien_officiel": ""
+      "lien_officiel": "https://www.directentreprise.ma"
     },
     {
       "id": 4,
-      "titre": "Obtention de l'extrait RC",
-      "organisme": "Tribunal de Commerce",
-      "description": "Réception de l'extrait du Registre de Commerce (modèle J) avec le numéro RC attribué.",
+      "titre": "Obtention de l'extrait RC (modèle J) et de l'ICE",
+      "organisme": "Tribunal de Commerce / OMPIC",
+      "description": "Réception de l'extrait du Registre de Commerce (modèle J) avec le numéro RC et l'ICE (Identifiant Commun de l'Entreprise) attribués.",
       "infos_requises": [],
       "labels_infos": {},
       "docs_requis": [],
@@ -82,10 +87,10 @@
     }
   ],
   "recommandations": {
-    "ordre": "Le RC doit être obtenu APRÈS le certificat négatif OMPIC et la signature des statuts notariés",
-    "numero_rc": "Le numéro RC est obligatoire sur tous les documents commerciaux : factures, contrats, courriers officiels",
+    "ordre": "Le RC doit être obtenu APRÈS le certificat négatif OMPIC, la signature des statuts et la déclaration à la taxe professionnelle (ou simultanément via CRI)",
+    "numero_rc": "Le numéro RC et l'ICE sont obligatoires sur tous les documents commerciaux : factures, contrats, courriers officiels",
     "radiation": "Toute modification (siège social, gérant, capital, objet) doit être déclarée au RC dans les 30 jours",
-    "copies": "Demandez au moins 5 copies certifiées de l'extrait RC dès l'obtention — nécessaires pour DGI, CNSS, banque…",
-    "conseil": "L'inscription RC donne accès au portail registrecommerce.ma pour les démarches en ligne ultérieures"
+    "copies": "Demandez plusieurs copies de l'extrait RC (modèle J) dès l'obtention — utiles pour la banque, les appels d'offres et les partenaires",
+    "conseil": "L'inscription RC via directentreprise.ma / registrecommerce.ma simplifie la récupération en ligne du modèle J et de l'ICE"
   }
 }
