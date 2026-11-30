@@ -25,6 +25,7 @@
 ## 🎥 Démo Interactive
 
 ![MAA Demo](Recording_.gif)
+
 *L'interface affiche le chat, la timeline de progression, et les documents à préparer en temps réel.*
 
 ---
