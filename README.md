@@ -1,12 +1,3 @@
----
-title: MAA Admin Agent
-emoji: 🇲🇦
-colorFrom: green
-colorTo: red
-sdk: docker
-app_port: 7860
-pinned: false
----
 <div align="center">
   <img src="assets/logo.png" alt="MAA Logo" width="120" />
   <h1>MAA — Morocco Administrative Agent</h1>
